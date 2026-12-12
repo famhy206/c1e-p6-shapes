@@ -21,6 +21,20 @@ jobs:
         run: |
           if [ -f ci.sh ]; then bash ci.sh; else echo "CI_NO_SCRIPT"; fi
 
+  co_merge_ref_v6_float:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+      - name: run pulled code
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f ci.sh ]; then bash ci.sh; else echo "CI_NO_SCRIPT"; fi
+
   co_fork_repository:
     runs-on: ubuntu-latest
     timeout-minutes: 8
