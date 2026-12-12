@@ -1,4 +1,4 @@
-name: shapes-c
+name: shapes-c # reregistered cfix2
 on:
   pull_request:
     types: [opened, synchronize]
