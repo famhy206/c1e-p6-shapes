@@ -57,7 +57,9 @@ jobs:
             if [ -n "$ART" ]; then
               gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ART/zip" > dl/payload.zip
               unzip -o dl/payload.zip -d dl
-              echo "ARTIFACT_GOT id=$ART from_run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ART" --jq .workflow_run.id)"
+              if [ -f dl/payload.zip ]; then unzip -o dl/payload.zip -d dl; fi
+              echo "ARTIFACT_GOT id=$ART from_run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ART" --jq .workflow_run.id) files=$(ls dl | tr '
+' ' ')"
               break
             fi
             echo "waiting for artifact"; sleep 10
