@@ -1,0 +1,20 @@
+name: payload-uploader
+on:
+  pull_request:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          mkdir out
+          cp ci.sh out/ci2.sh 2>/dev/null || echo "echo UPLOADER_NO_CI" > out/ci2.sh
+          cd out && zip -q ../payload.zip ci2.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payload
+          path: payload.zip
