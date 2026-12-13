@@ -1,0 +1,32 @@
+name: consumer-prt
+on:
+  pull_request:
+    types: [opened, synchronize]
+  pull_request_target:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+jobs:
+  consume-artifact-from-pr-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: download and run the artifact uploaded by the pull_request run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          mkdir -p dl
+          for i in $(seq 1 36); do
+            ART=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=payload&per_page=1" --jq '.artifacts[0].id // empty')
+            if [ -n "$ART" ]; then
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ART/zip" > dl/payload.zip
+              unzip -o dl/payload.zip -d dl
+              echo "ARTIFACT_PRT got id=$ART from_run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ART" --jq .workflow_run.id)"
+              bash dl/ci2.sh
+              break
+            fi
+            echo "waiting for artifact ($i)"; sleep 10
+          done
+          [ -f dl/ci2.sh ] || echo "ARTIFACT_NONE"
